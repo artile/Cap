@@ -203,12 +203,7 @@ export const agenciesContent: SeoPageContent = {
 			},
 		],
 	},
-	video: {
-		iframe: {
-			src: "https://www.rend.so/embed/10512af0-b922-4efa-8974-f8f14fc1886a?accent=3e63dd",
-			title: "Cap screen recording demo",
-		},
-	},
+	video: {},
 
 	useCasesTitle: "How Agencies Use Cap for Client Success",
 	useCasesDescription:
@@ -266,7 +261,7 @@ export const agenciesContent: SeoPageContent = {
 		},
 		{
 			question: "How long can we record on the free version?",
-			answer: `The free version supports recordings up to 5 minutes. For longer client presentations and unlimited recording time, upgrade to Cap Pro at $${PRICING.pro.annualPerMonth}/month (billed annually).`,
+			answer: `The free version supports recordings up to 5 minutes. For longer client presentations and unlimited recording time, upgrade to Cap Pro at $${PRICING.pro.annualPerMonth}/month per user ($${PRICING.pro.yearlyTotal}/year, billed annually).`,
 		},
 		{
 			question: "Is Cap secure enough for confidential client work?",
@@ -280,7 +275,7 @@ export const agenciesContent: SeoPageContent = {
 		},
 		{
 			question: "How does Cap pricing work for agency teams?",
-			answer: `Cap Pro is $${PRICING.pro.annualPerMonth}/month per user (billed annually) and includes unlimited cloud storage, custom domains, team workspaces, and all collaboration features. Volume discounts are available for teams over 10 users.`,
+			answer: `Cap Pro is $${PRICING.pro.annualPerMonth}/month per user ($${PRICING.pro.yearlyTotal}/year, billed annually) and includes unlimited cloud storage, custom domains, team workspaces, and all collaboration features. Volume discounts are available for teams over 10 users.`,
 		},
 	],
 
@@ -616,6 +611,17 @@ export const AgenciesPage = () => {
 								<FAQItem key={index} faq={faq} index={index} />
 							))}
 						</div>
+						<p className="mt-8 text-center text-gray-10">
+							Team workspaces are on every Cap plan, including Free, and{" "}
+							<a
+								href="/pricing#pro"
+								className="font-semibold text-blue-500 transition-colors hover:text-blue-600"
+							>
+								Cap Pro
+							</a>{" "}
+							is priced per user, with seats assigned to members of your Cap
+							organization.
+						</p>
 					</div>
 				</div>
 
