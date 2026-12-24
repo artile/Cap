@@ -1,4 +1,5 @@
 import { db } from "@cap/database";
+import { isCrossSiteRequest } from "@cap/database/auth/request-site";
 import { getCurrentUser } from "@cap/database/auth/session";
 import { users, videos } from "@cap/database/schema";
 import type { VideoMetadata } from "@cap/database/types";
@@ -106,6 +107,17 @@ export async function GET(request: NextRequest) {
 					aiGenerationStatus: metadata.aiGenerationStatus ?? null,
 				},
 				{ status: 200 },
+			);
+		}
+
+		if (isCrossSiteRequest(request)) {
+			return Response.json(
+				{
+					processing: false,
+					message: "Retry AI generation from Cap",
+					aiGenerationStatus: metadata.aiGenerationStatus ?? null,
+				},
+				{ status: 403 },
 			);
 		}
 
