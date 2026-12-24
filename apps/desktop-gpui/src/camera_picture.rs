@@ -228,11 +228,9 @@ pub(crate) fn choose(window: &mut gpui::Window, cx: &mut gpui::App) {
                 cx,
             )
             .await;
+            // The panel's modal loop re-enters gpui, so it must not open inside an update.
             #[cfg(not(target_os = "linux"))]
-            let picked = cx
-                .update(|_, _| crate::platform::open_image_panel(EXTENSIONS))
-                .ok()
-                .flatten();
+            let picked = crate::platform::open_image_panel(EXTENSIONS);
             let loaded = match picked {
                 Some(source) => Some(
                     cx.background_executor()
@@ -241,7 +239,8 @@ pub(crate) fn choose(window: &mut gpui::Window, cx: &mut gpui::App) {
                 ),
                 None => None,
             };
-            cx.update(|_, cx| {
+            // Not through the window: it can close while the panel is open.
+            (**cx).update(|cx| {
                 let feeds = crate::feeds::Feeds::global(cx);
                 feeds.update(cx, |feeds, _| feeds.picking_camera_picture = false);
                 match loaded {
@@ -253,8 +252,7 @@ pub(crate) fn choose(window: &mut gpui::Window, cx: &mut gpui::App) {
                         tracing::warn!(%error, "The camera picture could not be used");
                     }
                 }
-            })
-            .ok();
+            });
         })
         .detach();
 }

@@ -2233,6 +2233,7 @@ impl MainWindow {
                     }
                     Ok("notes") => this.open_panel(Panel::Library(LibraryKind::Notes), window, cx),
                     Ok("modes") => this.open_panel(Panel::ModeInfo, window, cx),
+                    Ok("camera-picture") => crate::camera_picture::choose(window, cx),
                     _ => {}
                 }
                 // `if (!targetMode) scheduleTargetListPrewarm()` on
