@@ -36,6 +36,9 @@ export interface CommentRecording {
 	hasAudio: boolean;
 }
 
+export const RECORDING_LOST_MESSAGE =
+	"Your recording couldn't be saved. Please record it again.";
+
 /**
  * The web recorder's pipeline selector with streaming upload off: comment
  * media uploads once at the end and plays back directly (iOS included), so
@@ -175,6 +178,7 @@ export function useCommentRecorder(options: {
 
 	const failRecording = useCallback(
 		(message: string) => {
+			micRunRef.current += 1;
 			cleanupStreams();
 			clearTimer();
 			resetRecorder();
@@ -197,6 +201,8 @@ export function useCommentRecorder(options: {
 			"video/webm";
 		const { width, height } = dimensionsRef.current;
 		const hasAudio = hasAudioRef.current;
+		// A microphone still being switched in is released, not kept.
+		micRunRef.current += 1;
 		updatePhase("processing");
 
 		let blob: Blob | null = null;
@@ -210,7 +216,11 @@ export function useCommentRecorder(options: {
 		const discarded = discardRef.current;
 		updatePhase("idle");
 
-		if (discarded || !blob || blob.size === 0) return;
+		if (discarded) return;
+		if (!blob || blob.size === 0) {
+			setError(RECORDING_LOST_MESSAGE);
+			return;
+		}
 		optionsRef.current.onFinish({
 			// The final blob comes back untyped from the chunk store; downstream
 			// conversion sniffs blob.type, so stamp the negotiated mime on it.
@@ -452,17 +462,23 @@ export function useCommentRecorder(options: {
 		const cameraStream = cameraStreamRef.current;
 		if (!cameraStream || cameraStream.getVideoTracks().length === 0) return;
 
+		const runId = runIdRef.current;
 		const micStream = micStreamRef.current;
 		let audioTracks: MediaStreamTrack[] = [];
 		if (micStream) {
 			try {
 				const mixer = await createAudioMixer({ micStream });
+				if (abandoned(runId)) {
+					void mixer.close();
+					return;
+				}
 				mixerRef.current = mixer;
 				audioTracks = mixer.stream.getAudioTracks();
 			} catch (cause) {
 				// No mixer means no live mic switching, but the recording must not
 				// block on it — fall back to the raw track like the dashboard's
 				// mic-only path.
+				if (abandoned(runId)) return;
 				console.warn("Audio mixer unavailable, recording the mic track", cause);
 				audioTracks = micStream.getAudioTracks();
 			}
@@ -474,7 +490,7 @@ export function useCommentRecorder(options: {
 		]);
 		mixedStreamRef.current = mixed;
 		beginRecording(mixed);
-	}, [beginRecording, switchingCamera]);
+	}, [abandoned, beginRecording, switchingCamera]);
 
 	/** Screen: picker immediately, then mic mix, then recording starts. */
 	const startScreen = useCallback(async () => {
