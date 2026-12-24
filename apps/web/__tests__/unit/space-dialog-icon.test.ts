@@ -17,7 +17,7 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/actions/organization/update-space", () => ({
 	updateSpace: mocks.updateSpace,
 }));
-vi.mock("@/app/(org)/dashboard/_components/Navbar/server", () => ({
+vi.mock("@/actions/organization/create-space", () => ({
 	createSpace: vi.fn(),
 }));
 vi.mock("@/app/(org)/dashboard/_components/PublicCollectionField", () => ({
