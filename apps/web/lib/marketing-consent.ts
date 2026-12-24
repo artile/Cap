@@ -34,6 +34,15 @@ export const consentFromContacts = (
 		: "unsubscribed";
 };
 
+export async function unsubscribeFromMarketing(
+	email: string,
+	api: LoopsClient | null = loopsClient(),
+) {
+	if (!api) return false;
+	await api.request("contacts/update", "PUT", { email, subscribed: false });
+	return true;
+}
+
 export async function marketingConsent(
 	email: string,
 	api: LoopsClient | null = loopsClient(),
