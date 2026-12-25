@@ -53,6 +53,8 @@ type UploadTargetInput = {
 	cacheControl?: string;
 	contentType: string;
 	contentLength?: number;
+	/** S3 PUT only: the storage refuses a body that is not contentLength bytes. */
+	exactContentLength?: boolean;
 	fields?: Record<string, string>;
 	method?: "post" | "put";
 	// PUT only: the storage takes one file of exactly this many bytes, once, for ten minutes.
@@ -601,11 +603,17 @@ export const makeS3Access = (s3: S3BucketAccess) => ({
 			}
 
 			if (input.method === "put") {
+				const exactLength = input.exactContentLength
+					? input.contentLength
+					: undefined;
 				const url = yield* s3
 					.getPresignedPutUrl(
 						key,
 						{
 							ContentType: input.contentType,
+							...(exactLength === undefined
+								? {}
+								: { ContentLength: exactLength }),
 							...(input.cacheControl
 								? { CacheControl: input.cacheControl }
 								: {}),
@@ -614,7 +622,13 @@ export const makeS3Access = (s3: S3BucketAccess) => ({
 							expiresIn: 1800,
 							...(input.unsignedContentType
 								? {}
-								: { signableHeaders: new Set(["content-type"]) }),
+								: {
+										signableHeaders: new Set(
+											exactLength === undefined
+												? ["content-type"]
+												: ["content-type", "content-length"],
+										),
+									}),
 						},
 					)
 					.pipe(mapStorageError);
