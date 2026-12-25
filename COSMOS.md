@@ -1,6 +1,6 @@
 # CosmOS fork of Cap
 
-This is a public fork of [CapSoftware/Cap](https://github.com/CapSoftware/Cap). The work branch is `cosmos`. The `main` branch stays equal to upstream.
+This is a public fork of [CapSoftware/Cap](https://github.com/CapSoftware/Cap). The work branch is `cosmos`. The `main` branch is the upstream state from the day of the fork.
 
 The code keeps the upstream license. See [LICENSE](./LICENSE). The share page links to the exact commit that the running image was built from, as section 13 of the AGPL asks.
 
@@ -26,22 +26,26 @@ The web image runs database migrations when it starts. Back up the database befo
 
 ## Other workflows
 
-The upstream workflows are turned off in this fork. They need upstream secrets or paid runners, or they publish releases. We turn them off in the repository settings, not in the files, so that updates do not conflict. After an update, look for new ones:
+The upstream workflows must not run in this fork. They need upstream secrets or paid runners, or they publish releases. GitHub keeps the workflows of a fork off until something in the fork starts them. A push to `cosmos` starts only `cosmos.yml`, because the upstream push triggers name other branches.
+
+- Do not push to `main` and do not use "Sync fork". A push to `main` starts upstream workflows.
+- Do not open pull requests inside this fork. They start upstream workflows too.
+
+This command must list only "Fork build" as active:
 
 ```sh
 gh workflow list --repo artile/Cap
-gh workflow disable <file> --repo artile/Cap
 ```
 
-Only `cosmos.yml` must be active.
+Turn off any other workflow with `gh workflow disable <file> --repo artile/Cap`.
 
 ## Update from upstream
 
 ```sh
 git remote add upstream https://github.com/CapSoftware/Cap
 git fetch upstream
-git switch main && git merge --ff-only upstream/main && git push origin main
-git switch cosmos && git merge main
+git switch cosmos
+git merge upstream/main
 ```
 
-Resolve conflicts in the files from the table, then push `cosmos`. Wait for a green "Fork build" run. Open a share page while signed out, and check the sign-in button and the "Source code" link before you deploy the new image.
+Resolve conflicts in the files from the table. Look for new upstream workflows with a push trigger that matches `cosmos`. Then push `cosmos` and wait for a green "Fork build" run. Open a share page while signed out, and check the sign-in button and the "Source code" link before you deploy the new image.
