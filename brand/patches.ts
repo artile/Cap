@@ -54,7 +54,7 @@ export const patches: Patch[] = [
 	{
 		file: "apps/web/app/layout.tsx",
 		find: 'metadataBase: new URL("https://cap.so"),\n\ttitle: "Cap — Beautiful screen recordings, owned by you.",\n\tdescription:\n\t\t"Cap is the open source alternative to Loom. Lightweight, powerful, and cross-platform. Record and share in seconds.",\n\topenGraph: {\n\t\ttitle: "Cap — Beautiful screen recordings, owned by you.",\n\t\tdescription:\n\t\t\t"Cap is the open source alternative to Loom. Lightweight, powerful, and cross-platform. Record and share in seconds.",\n\t\ttype: "website",\n\t\turl: "https://cap.so",',
-		put: 'metadataBase: new URL(process.env.WEB_URL ?? "https://v.myremo.ai"),\n\ttitle: brand.name,\n\tdescription: brand.description,\n\topenGraph: {\n\t\ttitle: brand.name,\n\t\tdescription: brand.description,\n\t\ttype: "website",\n\t\turl: "/",',
+		put: 'metadataBase: new URL(process.env.WEB_URL ?? "https://cast.myremo.ai"),\n\ttitle: brand.name,\n\tdescription: brand.description,\n\topenGraph: {\n\t\ttitle: brand.name,\n\t\tdescription: brand.description,\n\t\ttype: "website",\n\t\turl: "/",',
 	},
 	{
 		file: "apps/web/app/layout.tsx",
