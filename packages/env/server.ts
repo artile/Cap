@@ -148,6 +148,12 @@ function createServerEnv() {
 				.describe(
 					"Comma-separated emails or email domains that may create content and use the dashboard and the API. Every other account can only watch and comment. Unset means every account",
 				),
+			CAP_RETENTION_DAYS: z
+				.string()
+				.optional()
+				.describe(
+					"Tells owners when this server deletes their videos, as `email domain=days`, comma-separated, with `*` for everyone else (agents.example.com=90,*=365). Cap deletes nothing itself: your own job does, and it must skip videos with `settings.keep`",
+				),
 			CAP_VIDEOS_DEFAULT_PUBLIC: boolString(true).describe(
 				"Should videos be public or private by default",
 			),

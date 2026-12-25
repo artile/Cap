@@ -1705,7 +1705,7 @@ const mergeViewerSettings = <
 	T extends Record<string, unknown> | null | undefined,
 >(
 	current: T,
-	update: ViewerSettingsInput,
+	update: typeof Agent.AgentCapSettingsInput.Type,
 ) => {
 	const next: Record<string, unknown> = { ...(current ?? {}) };
 	for (const [key, value] of Object.entries(update)) {
@@ -1715,8 +1715,9 @@ const mergeViewerSettings = <
 	return next;
 };
 
-const hasViewerSettingsUpdate = (value: ViewerSettingsInput) =>
-	Object.values(value).some((setting) => setting !== undefined);
+const hasViewerSettingsUpdate = (
+	value: typeof Agent.AgentCapSettingsInput.Type,
+) => Object.values(value).some((setting) => setting !== undefined);
 
 const mergeSpaceViewerSettings = (
 	current: (typeof Db.spaces.$inferSelect)["settings"],

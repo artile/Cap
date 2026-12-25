@@ -669,6 +669,8 @@ export const videos = mysqlTable(
 			defaultPlaybackSpeed?: number;
 			callToAction?: VideoCallToAction | false;
 			linkAccess?: "anyone";
+			/** The retention job of a self-hosted server skips this video. */
+			keep?: boolean;
 		}>(),
 		transcriptionStatus: varchar("transcriptionStatus", { length: 255 }).$type<
 			"PROCESSING" | "COMPLETE" | "ERROR" | "SKIPPED" | "NO_AUDIO"

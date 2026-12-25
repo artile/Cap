@@ -151,6 +151,21 @@ CAP_CREATOR_EMAILS=yourcompany.com,partner@example.com
 - A domain matches only itself: `yourcompany.com` does not include `team.yourcompany.com`.
 - The list is trusted by email address, so use it with sign-in methods that verify the address.
 
+# Delete old videos
+
+Cap deletes no video by itself. If your own job deletes old ones, tell the owners when:
+
+```bash
+# Email domain = days, separated by commas; * is everyone else
+CAP_RETENTION_DAYS=agents.yourcompany.com=90,*=365
+```
+
+The owner sees the date on the share page, and can choose **Keep forever** in the menu of the video. The API sets the same mark: `PATCH /api/v1/caps/<id>/settings` with `{"keep": true}`. Your job must skip these videos:
+
+```sql
+WHERE IFNULL(JSON_CONTAINS(settings, 'true', '$.keep'), 0) = 0
+```
+
 ## Email Configuration
 
 Email is optional. Without it, login codes are printed to the cap-web logs, the verify screen shows "Email (Resend) is not configured", and invite or notification emails are skipped (invite links still work). Cap only sends email when **both** variables below are set; if Resend rejects a message, the error is logged and the sign-in fails instead of claiming a code was sent. To send emails:

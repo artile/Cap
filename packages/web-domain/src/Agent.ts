@@ -1396,6 +1396,12 @@ export const AgentViewerSettingsInput = Schema.Struct({
 	defaultPlaybackSpeed: Schema.optional(Schema.NullOr(Schema.Number)),
 });
 
+export const AgentCapSettingsInput = Schema.Struct({
+	...AgentViewerSettingsInput.fields,
+	/** Keep the video when the server deletes old ones. */
+	keep: Schema.optional(Schema.NullOr(Schema.Boolean)),
+});
+
 export const AgentCapDateInput = Schema.Struct({ createdAt: Schema.String });
 
 export const AgentFolderPath = Schema.Struct({ folderId: FolderId });
@@ -2355,7 +2361,7 @@ export class AgentManagementHttpApi extends HttpApiGroup.make("agentManagement")
 			HttpApiEndpoint.patch("updateCapSettings", "/caps/:id/settings"),
 		)
 			.setPath(AgentVideoPath)
-			.setPayload(AgentViewerSettingsInput)
+			.setPayload(AgentCapSettingsInput)
 			.addSuccess(AgentMutationResponse),
 	)
 	.add(

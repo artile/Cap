@@ -103,6 +103,7 @@ import {
 	areEditSpecsEquivalent,
 	createIdentityEditSpec,
 } from "@/lib/video-edits";
+import { videoRetention } from "@/lib/video-retention";
 import { getVideoViewCount } from "@/lib/video-view-count";
 import { withoutCreatorClient } from "@/lib/viewer-video-metadata";
 import { optionFromTOrFirst } from "@/utils/effect";
@@ -1205,6 +1206,18 @@ async function AuthorizedContent({
 						}
 						sharedSpaces={sharedSpaces}
 						viewerCount={viewerCount}
+						retention={
+							viewerIsOwner
+								? videoRetention(
+										{
+											createdAt: video.createdAt,
+											settings: video.videoSettings,
+										},
+										user?.email,
+										serverEnv().CAP_RETENTION_DAYS,
+									)
+								: null
+						}
 						spacesData={spacesData}
 						branding={getSharePageBranding(videoWithOrganizationInfo)}
 						canManageSharePageBranding={canManageOrganizationSettings(

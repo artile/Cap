@@ -57,6 +57,7 @@ import { Tooltip } from "@/components/Tooltip";
 import { getClientErrorMessage } from "@/lib/client-error-message";
 import type { ShareDashboardDestination } from "@/lib/share-dashboard-destination";
 import { SOURCE_CODE_URL } from "@/lib/source-code-url";
+import type { VideoRetention } from "@/lib/video-retention";
 import {
 	copyRichVideoLink,
 	videoPreviewImageUrl,
@@ -66,6 +67,7 @@ import { navigateWithTransition } from "@/utils/view-transition";
 import type { SharePageBranding, VideoData } from "../types";
 import { DashboardBackLink } from "./DashboardBackLink";
 import { RelativeTime } from "./RelativeTime";
+import { formatDeleteDate } from "./retention-date";
 import { describeShareAudience } from "./share-audience";
 import { useVideoDownload } from "./use-video-download";
 import { fromNow } from "./utils/from-now";
@@ -130,6 +132,9 @@ const CustomThumbnailDialog = dynamic(
 	() => import("@/components/custom-thumbnail/CustomThumbnailDialog"),
 	{ ssr: false },
 );
+const KeepVideoMenuItem = dynamic(() => import("./KeepVideoMenuItem"), {
+	ssr: false,
+});
 const DuplicateCapMenuItem = dynamic(() => import("./DuplicateCapMenuItem"), {
 	ssr: false,
 });
@@ -168,6 +173,7 @@ export const ShareHeader = ({
 	sharedOrganizations = [],
 	sharedSpaces = [],
 	viewerCount = 0,
+	retention = null,
 	spacesData = null,
 	branding,
 	canManageSharePageBranding = false,
@@ -186,6 +192,8 @@ export const ShareHeader = ({
 	linkOpenToAnyone?: boolean;
 	sharedOrganizations?: { id: string; name: string }[];
 	viewerCount?: number;
+	/** For the owner, on a server that deletes old videos. */
+	retention?: VideoRetention | null;
 	sharedSpaces?: {
 		id: string;
 		name: string;
@@ -1161,6 +1169,14 @@ export const ShareHeader = ({
 												</Suspense>
 											)}
 										</p>
+										{retention && (
+											<p className="hidden shrink-0 sm:block">
+												<span aria-hidden>· </span>
+												{retention.keep
+													? "Kept forever"
+													: `Until ${formatDeleteDate(retention.deleteOn)}`}
+											</p>
+										)}
 										<span aria-hidden>·</span>
 										<a
 											href={SOURCE_CODE_URL}
@@ -1383,6 +1399,12 @@ export const ShareHeader = ({
 																: "Add password"}
 														</p>
 													</DropdownMenuItem>
+													{retention && (
+														<KeepVideoMenuItem
+															videoId={data.id}
+															retention={retention}
+														/>
+													)}
 													<DuplicateCapMenuItem
 														videoId={data.id}
 														disabled={data.hasActiveUpload}
