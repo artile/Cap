@@ -2,7 +2,7 @@
 export const brand = {
 	company: "MyRemotely",
 	/** Own name of the product. Empty: the logo is the lockup of the company alone. */
-	product: "",
+	product: "Remocast",
 	/** How a sentence names the product: "Sign in to …". */
 	get name() {
 		return this.product || `${this.company} Video`;
