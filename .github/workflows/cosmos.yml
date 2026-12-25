@@ -1,0 +1,180 @@
+name: "Fork build"
+
+on:
+  push:
+    branches: [cosmos]
+  workflow_dispatch:
+
+concurrency:
+  group: cosmos-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-js
+
+      - name: Check formatting
+        run: bun run biome format
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Test the share page
+        working-directory: apps/web
+        run: bunx vitest run __tests__/unit/share-
+
+  web:
+    name: Web image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Create .env file
+        run: |
+          echo "WEB_URL=http://localhost:3000" > .env
+          echo "NEXT_PUBLIC_DOCKER_BUILD=true" >> .env
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/cap-web:${{ github.sha }}
+          build-args: |
+            NEXT_PUBLIC_SOURCE_REVISION=${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=AGPL-3.0-only
+          cache-from: type=gha,scope=cosmos-web
+          cache-to: type=gha,mode=max,scope=cosmos-web
+
+      - name: Print the image reference
+        env:
+          IMAGE: ghcr.io/${{ github.repository_owner }}/cap-web:${{ github.sha }}@${{ steps.build.outputs.digest }}
+        run: echo "\`$IMAGE\`" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  cli:
+    name: CLI (Linux x86_64)
+    # Same image as the upstream Linux release, for its older glibc.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    env:
+      TARGET: x86_64-unknown-linux-gnu
+      RUST_TARGET_TRIPLE: x86_64-unknown-linux-gnu
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/install-desktop-deps
+
+      - uses: dtolnay/rust-toolchain@1.88.0
+
+      - uses: ./.github/actions/setup-rust-cache
+        with:
+          target: x86_64-unknown-linux-gnu
+          prefix-key: v1-cosmos-cli
+          save-cache: "true"
+          cache-on-failure: "true"
+
+      - name: Set up native dependencies
+        run: node scripts/setup.js
+
+      - name: Stage PipeWire headers
+        run: |
+          dir="$(bash scripts/stage-pipewire-headers.sh "$RUNNER_TEMP/pipewire-headers")"
+          echo "PKG_CONFIG_PATH=$dir${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" >> "$GITHUB_ENV"
+
+      - name: Build cap-cli and cap-muxer
+        env:
+          CARGO_PROFILE_RELEASE_DEBUG: "0"
+          CARGO_PROFILE_RELEASE_STRIP: symbols
+        run: cargo build --release --locked --target "$TARGET" -p cap -p cap-muxer
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          name="cap-cli-$TARGET"
+          root="$RUNNER_TEMP/$name"
+          mkdir -p "$root/bin" "$root/lib/cap/licenses" dist
+          install -m 755 "target/$TARGET/release/cap" "$root/bin/cap-cli"
+          install -m 755 "target/$TARGET/release/cap-muxer" "$root/bin/cap-muxer"
+          ln -s cap-cli "$root/bin/cap"
+          ln -s cap-cli "$root/bin/cap-exporter"
+          cp target/native-deps/cap-deb-libs/* "$root/lib/cap/"
+          cp -r target/native-deps/licenses "$root/lib/cap/licenses/native-deps"
+          cp -r packaging/licenses/onnxruntime packaging/licenses/whisper.cpp "$root/lib/cap/licenses/"
+          cp LICENSE "$root/LICENSE"
+          echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA" > "$root/SOURCE"
+          tar -C "$RUNNER_TEMP" -czf "dist/$name.tar.gz" "$name"
+          (cd dist && sha256sum "$name.tar.gz" | tee "$name.tar.gz.sha256")
+
+      - name: Run the packaged CLI
+        run: |
+          set -euo pipefail
+          check="$(mktemp -d)"
+          tar -C "$check" -xzf "dist/cap-cli-$TARGET.tar.gz"
+          bin="$check/cap-cli-$TARGET/bin"
+          (cd / && "$bin/cap" version --json | tee "$RUNNER_TEMP/version.json")
+          jq -e '.bundledBinaries | length > 0 and all(.present)' "$RUNNER_TEMP/version.json"
+          for binary in cap-cli cap-muxer; do
+            ldd "$bin/$binary" | tee "$RUNNER_TEMP/ldd.txt"
+            ! grep -q "not found" "$RUNNER_TEMP/ldd.txt"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cap-cli
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: CLI release
+    needs: [check, cli]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cap-cli
+          path: dist
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="cosmos-${GITHUB_SHA:0:12}"
+          notes="Cap CLI and cap-muxer for Linux x86_64, built from $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/* --clobber
+          else
+            gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "$tag" --notes "$notes"
+          fi

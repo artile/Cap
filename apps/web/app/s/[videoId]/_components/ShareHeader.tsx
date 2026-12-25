@@ -56,6 +56,7 @@ import { SignedImageUrl } from "@/components/SignedImageUrl";
 import { Tooltip } from "@/components/Tooltip";
 import { getClientErrorMessage } from "@/lib/client-error-message";
 import type { ShareDashboardDestination } from "@/lib/share-dashboard-destination";
+import { SOURCE_CODE_URL } from "@/lib/source-code-url";
 import {
 	copyRichVideoLink,
 	videoPreviewImageUrl,
@@ -1151,14 +1152,25 @@ export const ShareHeader = ({
 									<p className="truncate text-sm text-gray-12">
 										{data.owner.name}
 									</p>
-									<p className="truncate text-xs text-gray-10">
-										<RelativeTime date={data.createdAt} format={fromNow} />
-										{views !== undefined && (
-											<Suspense fallback={null}>
-												<ViewCount views={views} />
-											</Suspense>
-										)}
-									</p>
+									<div className="flex min-w-0 items-center gap-1 text-xs text-gray-10">
+										<p className="truncate">
+											<RelativeTime date={data.createdAt} format={fromNow} />
+											{views !== undefined && (
+												<Suspense fallback={null}>
+													<ViewCount views={views} />
+												</Suspense>
+											)}
+										</p>
+										<span aria-hidden>·</span>
+										<a
+											href={SOURCE_CODE_URL}
+											target="_blank"
+											rel="noreferrer"
+											className="shrink-0 underline underline-offset-2 transition-colors hover:text-gray-12"
+										>
+											Source code
+										</a>
+									</div>
 								</div>
 							</div>
 							{user !== null ? (
