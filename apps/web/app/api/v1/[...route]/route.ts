@@ -7403,6 +7403,8 @@ const AgentManagementHandlersLive = HttpApiBuilder.group(
 								// Agent keys are also used from scripts that may not send
 								// the returned headers on the PUT.
 								unsignedContentType: true,
+								// A client that names the size gets an address for that one file.
+								...(contentLength > 0 ? { singleUseBytes: contentLength } : {}),
 								fields: {
 									"Content-Type": "video/mp4",
 									"x-amz-meta-userid": principal.id,
