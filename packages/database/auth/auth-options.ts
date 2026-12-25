@@ -435,6 +435,11 @@ export const authOptions = (
 					},
 				}),
 			];
+			// Without the provider NextAuth never stores a code. Refusing only to
+			// send one would leave a stored code that can still be guessed.
+			if (serverEnv().CAP_DISABLE_EMAIL_AUTH) {
+				_providers = _providers.filter(({ id }) => id !== "email");
+			}
 
 			return _providers;
 		},

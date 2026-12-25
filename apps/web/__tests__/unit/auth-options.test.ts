@@ -49,6 +49,7 @@ const env = vi.hoisted(() => ({
 	APPLE_CLIENT_SECRET: "apple-secret",
 	CAP_ALLOWED_SIGNUP_DOMAINS: undefined as string | undefined,
 	CAP_BLOCKED_SIGNUP_DOMAINS: undefined as string | undefined,
+	CAP_DISABLE_EMAIL_AUTH: false,
 	GOOGLE_CLIENT_ID: "google-client",
 	GOOGLE_CLIENT_SECRET: "google-secret",
 	NEXTAUTH_SECRET: "next-auth-secret",
@@ -153,6 +154,7 @@ describe("authOptions", () => {
 		env.OIDC_CLIENT_SECRET = undefined;
 		env.CAP_ALLOWED_SIGNUP_DOMAINS = undefined;
 		env.CAP_BLOCKED_SIGNUP_DOMAINS = undefined;
+		env.CAP_DISABLE_EMAIL_AUTH = false;
 		env.TRUSTED_PROXY_AUTH_HEADER = undefined;
 		env.TRUSTED_PROXY_AUTH_EMAIL = undefined;
 		env.TRUSTED_PROXY_AUTH_SECRET = undefined;
@@ -183,6 +185,14 @@ describe("authOptions", () => {
 	});
 
 	afterEach(() => vi.unstubAllEnvs());
+
+	it("has no email provider when email sign-in is off", () => {
+		const ids = () => authOptions().providers.map(({ id }) => id);
+		expect(ids()).toContain("email");
+		env.CAP_DISABLE_EMAIL_AUTH = true;
+		expect(ids()).not.toContain("email");
+		expect(ids()).toContain("google");
+	});
 
 	it.each([undefined, "", "false", "true"])(
 		"only logs undelivered codes for self-hosts (NEXT_PUBLIC_IS_CAP: %j)",

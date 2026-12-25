@@ -40,6 +40,7 @@ export async function AppContexts({
 								serverEnv().OIDC_CLIENT_SECRET
 							),
 							oidcName: serverEnv().OIDC_NAME || "SSO",
+							emailAuthDisabled: serverEnv().CAP_DISABLE_EMAIL_AUTH,
 						}}
 					>
 						<ReactQueryProvider>

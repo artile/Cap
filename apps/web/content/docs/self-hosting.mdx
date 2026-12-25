@@ -127,6 +127,15 @@ CAP_VIDEOS_DEFAULT_PUBLIC=false
 - Neither setting adds users to an organization. Unless WorkOS SSO adds them to its organization, new users who weren't invited start in their own organization.
 - `CAP_VIDEOS_DEFAULT_PUBLIC` defaults to `true`. An organization whose default video visibility is set to private keeps new videos private either way.
 
+### Turn off sign-in by email code
+
+```bash
+# Accounts sign in only with Google, OIDC or SSO
+CAP_DISABLE_EMAIL_AUTH=true
+```
+
+Set up another sign-in method first, or nobody can sign in. The setting covers the web and the mobile API.
+
 ### Limit who can create
 
 By default every account can record, upload and use the dashboard. To let some accounts create and everyone else only watch and comment, list the creators:

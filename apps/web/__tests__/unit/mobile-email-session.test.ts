@@ -40,6 +40,7 @@ const mocks = vi.hoisted(() => ({
 	dispose: async () => {},
 	disposableSignup: vi.fn<(email: string) => Promise<boolean>>(),
 	blockedDomains: undefined as string | undefined,
+	emailAuthOff: false,
 	derivedSecrets: false,
 	ipReputationLog: "off" as string | undefined,
 	afterTasks: [] as (() => Promise<unknown>)[],
@@ -69,6 +70,7 @@ vi.mock("@cap/env", async (importOriginal) => {
 		serverEnv: () => ({
 			...original.serverEnv(),
 			CAP_BLOCKED_SIGNUP_DOMAINS: mocks.blockedDomains,
+			CAP_DISABLE_EMAIL_AUTH: mocks.emailAuthOff,
 			CAP_IP_REPUTATION_LOG: mocks.ipReputationLog,
 			CAP_DERIVED_SERVER_SECRETS: mocks.derivedSecrets,
 		}),
@@ -263,6 +265,7 @@ describe("mobile email sessions", () => {
 		mocks.disposableSignup.mockReset();
 		mocks.disposableSignup.mockResolvedValue(false);
 		mocks.blockedDomains = undefined;
+		mocks.emailAuthOff = false;
 		mocks.derivedSecrets = false;
 		mocks.ipReputationLog = "off";
 		mocks.afterTasks = [];
@@ -525,6 +528,23 @@ describe("mobile email sessions", () => {
 		});
 		expect(response.status).toBe(403);
 		expect(mocks.sendEmail).not.toHaveBeenCalled();
+	});
+
+	it("neither sends nor accepts a code when email sign-in is off", async () => {
+		const code = await requestCode();
+		mocks.sendEmail.mockClear();
+		mocks.emailAuthOff = true;
+
+		const requested = await post("request", { email: "person@example.com" });
+		const verified = await post("verify", {
+			email: "person@example.com",
+			code,
+		});
+
+		expect(requested.status).toBe(403);
+		expect(verified.status).toBe(403);
+		expect(mocks.sendEmail).not.toHaveBeenCalled();
+		expect(mocks.apiKeys).toHaveLength(0);
 	});
 
 	it("returns 429 without sending when code requests are limited", async () => {

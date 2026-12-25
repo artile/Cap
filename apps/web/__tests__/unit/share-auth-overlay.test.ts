@@ -50,7 +50,10 @@ afterEach(async () => {
 	vi.unstubAllGlobals();
 });
 
-async function renderOverlay(oidcAuthAvailable: boolean) {
+async function renderOverlay(
+	oidcAuthAvailable: boolean,
+	emailAuthDisabled = false,
+) {
 	await act(async () => {
 		root.render(
 			createElement(
@@ -62,6 +65,7 @@ async function renderOverlay(oidcAuthAvailable: boolean) {
 						googleOneTapClientId: null,
 						workosAuthAvailable: false,
 						oidcAuthAvailable,
+						emailAuthDisabled,
 						oidcName: "Example",
 					},
 				},
@@ -82,6 +86,13 @@ describe("share page sign-in overlay", () => {
 		expect(mocks.signIn).toHaveBeenCalledExactlyOnceWith("oidc", {
 			callbackUrl: `${window.location.origin}/s/video-1`,
 		});
+	});
+
+	it("offers only the other providers when email sign-in is off", async () => {
+		expect(await renderOverlay(true, true)).toBeDefined();
+		expect(container.querySelectorAll("button")).toHaveLength(1);
+		expect(container.querySelector("input")).toBeNull();
+		expect(container.textContent).not.toMatch(/email/i);
 	});
 
 	it("offers no OIDC button when OIDC is not configured", async () => {

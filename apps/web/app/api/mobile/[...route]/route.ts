@@ -521,6 +521,10 @@ const ensureEmailSignInAllowed = Effect.fn("Mobile.ensureEmailSignInAllowed")(
 			return yield* Effect.fail(new HttpApiError.BadRequest());
 		}
 
+		if (serverEnv().CAP_DISABLE_EMAIL_AUTH) {
+			return yield* Effect.fail(new HttpApiError.Forbidden());
+		}
+
 		if (
 			isEmailBlockedFromSignup(email, serverEnv().CAP_BLOCKED_SIGNUP_DOMAINS)
 		) {

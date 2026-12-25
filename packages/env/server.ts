@@ -139,6 +139,9 @@ function createServerEnv() {
 				),
 
 			/// Settings
+			CAP_DISABLE_EMAIL_AUTH: boolString(false).describe(
+				"Turns off sign-in with a code sent by email, on the web and in the mobile API. For servers that sign in only with Google, OIDC or SSO",
+			),
 			CAP_CREATOR_EMAILS: z
 				.string()
 				.optional()

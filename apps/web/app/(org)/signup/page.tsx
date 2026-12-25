@@ -46,6 +46,10 @@ export default async function SignupPage(props: {
 		redirect(getSafeNextPath(searchParams.next, serverEnv().WEB_URL));
 	}
 	if (viewer && !session && !isSsoEntry) redirect("/login");
+	if (serverEnv().CAP_DISABLE_EMAIL_AUTH && !isSsoEntry) {
+		const next = getSafeNextPath(searchParams.next, serverEnv().WEB_URL);
+		redirect(`/login?next=${encodeURIComponent(next)}`);
+	}
 	return (
 		<div className="flex relative justify-center items-center w-full h-screen bg-gray-2">
 			<div className="flex absolute top-10 left-10 gap-2 justify-center items-center transition-opacity hover:opacity-75">

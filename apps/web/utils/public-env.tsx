@@ -9,6 +9,7 @@ type PublicEnvContext = {
 	workosAuthAvailable: boolean;
 	oidcAuthAvailable: boolean;
 	oidcName: string;
+	emailAuthDisabled?: boolean;
 };
 
 const Context = createContext<PublicEnvContext | null>(null);
