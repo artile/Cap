@@ -12,6 +12,7 @@ The code keeps the upstream license. See [LICENSE](./LICENSE). The share page li
 | `CAP_CREATOR_EMAILS` lists the emails and domains that may create content. Every other account can only watch and comment. The check is in the code that finds out who sent a request, so a new upstream route is closed for such accounts without a change of its own. `creator-access.test.ts` fails when code starts to accept them. | `packages/database/auth/creator-access.ts`, `packages/database/auth/session.ts`, `packages/web-backend/src/Auth.ts`, `packages/web-backend/src/AgentAuth.ts`, `apps/web/app/api/utils.ts` |
 | `CAP_DISABLE_EMAIL_AUTH=true` turns off sign-in by email code on the web and in the mobile API. | `packages/database/auth/auth-options.ts`, `apps/web/app/api/mobile/[...route]/route.ts`, the sign-in forms |
 | The share page shows a "Source code" link to this fork. | `apps/web/app/s/[videoId]/_components/ShareHeader.tsx`, `apps/web/lib/source-code-url.ts` |
+| `POST /api/v1/uploads` with `contentLength` answers with an upload address that takes one file of exactly that size, once, for ten minutes. | `packages/web-backend/src/Storage/index.ts`, `apps/web/app/api/v1/[...route]/route.ts`, `apps/web/__tests__/unit/single-use-upload-address.test.ts` |
 | The image build takes the commit for that link. | `apps/web/Dockerfile` |
 | Our builds run in one workflow. | `.github/workflows/cosmos.yml` |
 
