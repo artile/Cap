@@ -14,7 +14,7 @@ const video = { id: "video-1", ownerId: "owner-1" };
 const key = "owner-1/video-1/comments/comment-1/media.webm";
 
 vi.mock("@/app/api/utils", () => ({
-	withAuth: async (
+	withViewerAuth: async (
 		c: { set: (key: string, value: unknown) => void },
 		next: () => Promise<void>,
 	) => {

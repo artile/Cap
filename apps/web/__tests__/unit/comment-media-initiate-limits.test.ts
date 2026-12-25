@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 const video = { id: "video-1", ownerId: "owner-1" };
 
 vi.mock("@/app/api/utils", () => ({
-	withAuth: async (
+	withViewerAuth: async (
 		c: { set: (key: string, value: unknown) => void },
 		next: () => Promise<void>,
 	) => {
