@@ -6,8 +6,9 @@ Our server shows MyRemotely, not Cap. The fork stays close to upstream, so no fi
 | --- | --- |
 | `brand.ts` | The name of the product, addresses and links. **Change the name here only.** |
 | `words.ts` | The rules: "Cap" is the product or one video. Code, imports and URLs stay. |
+| `theme.css` | The design tokens of the web app (`src/styles/globals.css` in `my-remotely/web-app`) on the `gray` and `blue` scales of Cap, light and dark. It goes to the end of `globals.css`. |
 | `patches.ts` | Places where a word is not enough. A patch that finds no text stops the build. |
-| `overlay/` | Files that replace files of Cap: marks, icons. |
+| `overlay/` | Files that replace files of Cap: marks, icons, and the fonts of the web app (SIL OFL). |
 | `assets/` | The source SVG of the marks, from `my-remotely/web-app`. |
 
 ```sh

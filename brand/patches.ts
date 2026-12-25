@@ -166,4 +166,74 @@ export const patches: Patch[] = [
 		find: 'import type { Metadata } from "next";\n',
 		put: 'import { buildEnv } from "@cap/env";\nimport type { Metadata } from "next";\n',
 	},
+	{
+		why: "The button of the web app: a filled blue one and a bordered one, 10px corners.",
+		file: "packages/ui/src/components/Button.tsx",
+		find: '\t"flex items-center justify-center transition-colors duration-200 rounded-full disabled:cursor-not-allowed cursor-pointer font-medium px-5 ring-offset-transparent relative gap-1",\n\t{\n\t\tdefaultVariants: {\n\t\t\tvariant: "primary",\n\t\t\tsize: "md",\n\t\t},\n\t\tvariants: {\n\t\t\tvariant: {\n\t\t\t\tprimary:\n\t\t\t\t\t"bg-gray-12 dark-button-shadow text-gray-1 disabled:bg-gray-6 disabled:text-gray-9",\n\t\t\t\tblue: "bg-blue-600 text-white disabled:border-gray-8 border border-blue-800 shadow-[0_1.50px_0_0_rgba(255,255,255,0.20)_inset] hover:bg-blue-700  disabled:bg-gray-7 disabled:text-gray-10",\n\t\t\t\tdestructive:\n\t\t\t\t\t"bg-red-500 text-white border-transparent hover:bg-red-600 disabled:bg-gray-7 disabled:border-gray-8 border disabled:text-gray-10",\n\t\t\t\toutline:\n\t\t\t\t\t"border border-gray-4 hover:border-gray-5 hover:bg-gray-3 text-gray-12 disabled:bg-gray-8",\n\t\t\t\tsecondary:\n\t\t\t\t\t"bg-gray-1 border border-gray-4 text-gray-12 shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-gray-2 hover:border-gray-5 disabled:bg-gray-3 disabled:text-gray-9",\n\t\t\t\twhite:\n\t\t\t\t\t"bg-gray-3 border border-gray-5 hover:border-gray-6 text-gray-12 hover:bg-gray-6 disabled:bg-gray-8",\n',
+		put: '\t"flex items-center justify-center transition-colors duration-200 rounded-lg disabled:cursor-not-allowed cursor-pointer font-medium px-3.5 ring-offset-transparent relative gap-1.5 outline-hidden focus-visible:ring-2 focus-visible:ring-blue-8",\n\t{\n\t\tdefaultVariants: {\n\t\t\tvariant: "primary",\n\t\t\tsize: "md",\n\t\t},\n\t\tvariants: {\n\t\t\tvariant: {\n\t\t\t\tprimary: "brand-fill border border-blue-9 bg-blue-9 text-white hover:bg-blue-10 disabled:opacity-60",\n\t\t\t\tblue: "brand-fill border border-blue-9 bg-blue-9 text-white hover:bg-blue-10 disabled:opacity-60",\n\t\t\t\tdestructive:\n\t\t\t\t\t"brand-fill border border-red-600 bg-red-600 text-white hover:bg-red-700 disabled:opacity-60",\n\t\t\t\toutline: "brand-outline border border-gray-5 bg-gray-1 text-gray-12 hover:bg-gray-2 disabled:opacity-60 dark:bg-gray-3 dark:hover:bg-gray-4",\n\t\t\t\tsecondary: "brand-outline border border-gray-5 bg-gray-1 text-gray-12 hover:bg-gray-2 disabled:opacity-60 dark:bg-gray-3 dark:hover:bg-gray-4",\n\t\t\t\twhite: "brand-outline border border-gray-5 bg-gray-1 text-gray-12 hover:bg-gray-2 disabled:opacity-60 dark:bg-gray-3 dark:hover:bg-gray-4",\n',
+	},
+	{
+		file: "packages/ui/src/components/Button.tsx",
+		find: '\t\t\t\tgray: "bg-gray-5 hover:bg-gray-7 border gray-button-border gray-button-shadow text-gray-12 disabled:border-gray-7 disabled:bg-gray-8 disabled:text-gray-11",\n\t\t\t\tdark: "bg-gray-12 dark-button-shadow hover:bg-gray-11 border dark-button-border text-gray-1 disabled:cursor-not-allowed disabled:text-gray-10 disabled:bg-gray-7 disabled:border-gray-8",\n',
+		put: '\t\t\t\tgray: "brand-outline border border-gray-5 bg-gray-1 text-gray-12 hover:bg-gray-2 disabled:opacity-60 dark:bg-gray-3 dark:hover:bg-gray-4",\n\t\t\t\tdark: "brand-fill border border-blue-9 bg-blue-9 text-white hover:bg-blue-10 disabled:opacity-60",\n',
+	},
+	{
+		file: "packages/ui/src/components/Button.tsx",
+		find: '\t\t\t\txs: "text-xs h-[32px]",\n\t\t\t\tsm: "text-sm h-[40px]",\n\t\t\t\tmd: "text-sm h-[44px]",\n\t\t\t\tlg: "text-md h-[48px]",',
+		put: '\t\t\t\txs: "text-xs h-8",\n\t\t\t\tsm: "text-sm h-9",\n\t\t\t\tmd: "text-sm h-9",\n\t\t\t\tlg: "text-base h-10",',
+	},
+	{
+		why: "Tailwind blue 400–700 becomes the blue of the web app; corners follow its --radius.",
+		file: "packages/ui/style/tailwind.config.js",
+		find: '\t\t\t\t\tblue: getColorScale("blue"),\n',
+		put: '\t\t\t\t\tblue: {\n\t\t\t\t\t\t...getColorScale("blue"),\n\t\t\t\t\t\t400: "hsl(216 100% 65% / <alpha-value>)",\n\t\t\t\t\t\t500: "hsl(var(--brand-link) / <alpha-value>)",\n\t\t\t\t\t\t600: "hsl(var(--brand-action) / <alpha-value>)",\n\t\t\t\t\t\t700: "hsl(var(--brand-action-hover) / <alpha-value>)",\n\t\t\t\t\t\t800: "hsl(var(--brand-action-hover) / <alpha-value>)",\n\t\t\t\t\t},\n',
+	},
+	{
+		file: "packages/ui/style/tailwind.config.js",
+		find: "\t\t\textend: {\n\t\t\t\ttypography: {",
+		put: '\t\t\textend: {\n\t\t\t\tbackgroundColor: { blue: { 500: "hsl(var(--brand-action) / <alpha-value>)" } },\n\t\t\t\tborderRadius: {\n\t\t\t\t\tsm: "6px",\n\t\t\t\t\tmd: "8px",\n\t\t\t\t\tlg: "10px",\n\t\t\t\t\txl: "14px",\n\t\t\t\t},\n\t\t\t\ttypography: {',
+	},
+	{
+		why: "The font of the web app (SIL OFL). It has no Cyrillic, so Ukrainian takes the system font, as there.",
+		file: "apps/web/app/layout.tsx",
+		find: '\tsrc: [\n\t\t{\n\t\t\tpath: "../public/fonts/NeueMontreal-Bold.woff2",\n\t\t\tweight: "700",\n\t\t\tstyle: "normal",\n\t\t},\n\t\t{\n\t\t\tpath: "../public/fonts/NeueMontreal-Regular.woff2",\n\t\t\tweight: "400",\n\t\t\tstyle: "normal",\n\t\t},\n\t\t{\n\t\t\tpath: "../public/fonts/NeueMontreal-Medium.woff2",\n\t\t\tweight: "500",\n\t\t\tstyle: "normal",\n\t\t},\n\t\t{\n\t\t\tpath: "../public/fonts/NeueMontreal-MediumItalic.woff2",\n\t\t\tweight: "500",\n\t\t\tstyle: "italic",\n\t\t},\n\t\t{\n\t\t\tpath: "../public/fonts/NeueMontreal-Italic.woff2",\n\t\t\tweight: "400",\n\t\t\tstyle: "italic",\n\t\t},\n\t\t{\n\t\t\tpath: "../public/fonts/NeueMontreal-BoldItalic.woff2",\n\t\t\tweight: "700",\n\t\t\tstyle: "italic",\n\t\t},\n\t],\n',
+		put: '\tsrc: [\n\t\t{\n\t\t\tpath: "../public/fonts/CalSansVF.woff2",\n\t\t\tweight: "400 700",\n\t\t\tstyle: "normal",\n\t\t},\n\t],\n\tfallback: ["ui-sans-serif", "system-ui", "sans-serif"],\n',
+	},
+	{
+		file: "apps/web/components/paper-state/paper-state.module.css",
+		find: "\t--paper: #fbfaf7;\n\t--ink: #20242c;\n\t--ink-soft: #6b7079;\n\t--accent: #4785ff;",
+		put: "\t--paper: #fafafa;\n\t--ink: #262626;\n\t--ink-soft: #696969;\n\t--accent: #0059b8;",
+	},
+	{
+		why: "A white card, as on the sign-in page of the web app.",
+		file: "apps/web/app/(org)/login/form.tsx",
+		find: "max-w-[432px] bg-gray-3 border border-gray-5 rounded-2xl",
+		put: "max-w-[432px] bg-gray-1 border border-gray-4 shadow-xs rounded-2xl",
+	},
+	{
+		file: "apps/web/app/(org)/signup/form.tsx",
+		find: "max-w-[432px] bg-gray-3 border border-gray-5 rounded-2xl",
+		put: "max-w-[432px] bg-gray-1 border border-gray-4 shadow-xs rounded-2xl",
+	},
+	{
+		file: "apps/web/app/s/[videoId]/_components/AuthOverlay.tsx",
+		find: "w-[90vw] bg-gray-3 relative",
+		put: "w-[90vw] bg-gray-1 relative",
+	},
+	{
+		why: "One filled button on a page.",
+		file: "apps/web/app/(org)/dashboard/caps/record/RecordVideoPage.tsx",
+		find: 'variant="primary"',
+		put: 'variant="white"',
+	},
+	{
+		file: "apps/web/components/paper-state/paper-state.module.css",
+		find: "\tdisplay: inline-flex;\n\talign-items: center;\n\tjustify-content: center;\n\tgap: 8px;\n\tmin-height: 44px;\n\tpadding: 0 24px;\n\tborder: 1.5px solid var(--ink);\n\tborder-radius: 999px;\n\tbackground: var(--ink);\n\tcolor: var(--paper);\n\tfont: inherit;\n\tfont-size: 14.5px;\n\tfont-weight: 500;\n\ttext-decoration: none;\n\tcursor: pointer;\n\ttransition:\n\t\tbackground 0.18s ease,\n\t\tborder-color 0.18s ease,\n\t\tcolor 0.18s ease,\n\t\topacity 0.18s ease,\n\t\ttransform 0.18s ease;",
+		put: "\tdisplay: inline-flex;\n\talign-items: center;\n\tjustify-content: center;\n\tgap: 8px;\n\tmin-height: 44px;\n\tpadding: 0 24px;\n\tborder: 1.5px solid var(--accent);\n\tborder-radius: 10px;\n\tbackground: var(--accent);\n\tcolor: var(--paper);\n\tfont: inherit;\n\tfont-size: 14.5px;\n\tfont-weight: 500;\n\ttext-decoration: none;\n\tcursor: pointer;\n\ttransition:\n\t\tbackground 0.18s ease,\n\t\tborder-color 0.18s ease,\n\t\tcolor 0.18s ease,\n\t\topacity 0.18s ease,\n\t\ttransform 0.18s ease;",
+	},
+	{
+		file: "apps/web/components/paper-state/paper-state.module.css",
+		find: "\tbackground: #353a45;\n\tborder-color: #353a45;",
+		put: "\tbackground: #004fa3;\n\tborder-color: #004fa3;",
+	},
 ];

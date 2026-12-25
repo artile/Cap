@@ -10,7 +10,12 @@ export const LogoBadge = ({ className }: { className: string }) => (
 		preserveAspectRatio="xMidYMid meet"
 		style={{ aspectRatio: "1 / 1" }}
 	>
-		<g fill="#006afa" fillRule="evenodd" clipRule="evenodd">
+		<g
+			className="brand-mark"
+			fill="#006afa"
+			fillRule="evenodd"
+			clipRule="evenodd"
+		>
 			{MARK.map((path) => (
 				<path key={path.slice(0, 24)} d={path} />
 			))}

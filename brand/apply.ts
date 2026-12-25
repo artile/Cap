@@ -3,7 +3,13 @@
  * to upstream: nothing here is committed as an edit of a file of Cap.
  *   bun brand/apply.ts [--check]   --check: report, write nothing
  */
-import { cpSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+	appendFileSync,
+	cpSync,
+	readdirSync,
+	readFileSync,
+	writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { patches } from "./patches";
 import { rebrandSource } from "./words";
@@ -18,20 +24,26 @@ const SCOPE =
 const NOT_OURS =
 	/__tests__|\.test\.|signed-baa|SignedBaa|ComplianceCard|infra-|Infra|checkout|billing\/|CancelPlan|cap-friday|loom|Loom|pro-gift|deletion|payment|Testimonials/;
 
-const files = ["apps/web", "packages"].flatMap((dir) =>
-	(readdirSync(join(root, dir), { recursive: true }) as string[])
-		.map((file) => `${dir}/${file}`)
-		.filter(
-			(file) =>
-				/\.tsx?$/.test(file) &&
-				!/(^|\/)(node_modules|\.next|dist)\//.test(file),
-		),
-);
+const files = [
+	...["apps/web", "packages"].flatMap((dir) =>
+		(readdirSync(join(root, dir), { recursive: true }) as string[])
+			.map((file) => `${dir}/${file}`)
+			.filter(
+				(file) =>
+					/\.tsx?$/.test(file) &&
+					!/(^|\/)(node_modules|\.next|dist)\//.test(file),
+			),
+	),
+	...new Set(
+		patches.map((p) => p.file).filter((file) => !/\.tsx?$/.test(file)),
+	),
+];
 let phrases = 0;
 const touched = new Set<string>();
 for (const file of files) {
 	const wanted = patches.filter((p) => p.file === file);
-	const inScope = SCOPE.test(file) && !NOT_OURS.test(file);
+	const inScope =
+		/\.tsx?$/.test(file) && SCOPE.test(file) && !NOT_OURS.test(file);
 	if (!inScope && !wanted.length) continue;
 	const before = readFileSync(join(root, file), "utf8");
 	let code = before;
@@ -58,6 +70,10 @@ if (missed.length)
 		`brand/patches.ts: no file ${missed.map((p) => p.file).join(", ")}`,
 	);
 if (!check) {
+	appendFileSync(
+		join(root, "apps/web/app/globals.css"),
+		readFileSync(join(import.meta.dir, "theme.css")),
+	);
 	cpSync(join(import.meta.dir, "overlay"), root, { recursive: true });
 	// `@cap/ui` is its own TypeScript project: it may not import from this folder.
 	cpSync(

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { brand } from "./brand";
-import { rebrand, rebrandSource } from "./words";
+import { rebrand, rebrandSource, restyle } from "./words";
 
 const n = brand.name;
 test.each([
@@ -33,5 +33,22 @@ test("code stays, words change", () => {
 	);
 	expect(out).toBe(
 		`import { Cap } from "./Cap";\nconst x = kind === "cap" ? <A className="cap" href="${brand.termsUrl}" title="Share this video" label="Defaults for new videos">{n} videos</A> : \`\${n} videos moved\`;`,
+	);
+});
+
+test("a hand-made button gets our corners and our blue", () => {
+	expect(
+		restyle("px-4 h-9 rounded-full bg-gray-12 text-gray-1 hover:bg-gray-11"),
+	).toBe("px-4 h-9 rounded-lg bg-blue-9 text-white hover:bg-blue-10");
+	// An avatar and a dot are round.
+	expect(restyle("size-9 rounded-full bg-gray-12")).toBe(
+		"size-9 rounded-full bg-gray-12",
+	);
+	const { out } = rebrandSource(
+		"a.tsx",
+		'<a className="h-8 rounded-full px-3" style={{ color: "#4785FF" }} />',
+	);
+	expect(out).toBe(
+		'<a className="h-8 rounded-lg px-3" style={{ color: "#0059b8" }} />',
 	);
 });

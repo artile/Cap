@@ -1,0 +1,95 @@
+/* --- brand/theme.css: the tokens of the MyRemotely web app (src/styles/globals.css in
+   my-remotely/web-app) on the scales that Cap already uses. `gray` 1 is the page, 2 the sidebar,
+   3 a hover, 4 a border, 5 a field border, 9–11 muted text, 12 text. `blue` 9 is the action colour. --- */
+:root,
+.light {
+	--gray-1: hsl(0 0% 100%);
+	--gray-2: hsl(0 0% 98%);
+	--gray-3: hsl(0 0% 96%);
+	--gray-4: hsl(0 0% 92%);
+	--gray-5: hsl(0 0% 90%);
+	--gray-6: hsl(0 0% 86%);
+	--gray-7: hsl(0 0% 81%);
+	--gray-8: hsl(0 0% 72%);
+	--gray-9: hsl(0 0% 48%);
+	--gray-10: hsl(0 0% 45%);
+	--gray-11: hsl(0 0% 41%);
+	--gray-12: hsl(0 0% 15%);
+	--blue-1: hsl(213.8 100% 99%);
+	--blue-2: hsl(213.8 100% 98%);
+	--blue-3: hsl(213.8 100% 96.9%);
+	--blue-4: hsl(213.3 100% 94%);
+	--blue-5: hsl(213.3 97% 91%);
+	--blue-6: hsl(213.3 96.9% 87.3%);
+	--blue-7: hsl(212 85% 78%);
+	--blue-8: hsl(211 80% 64%);
+	--blue-9: hsl(211 100% 36%);
+	--blue-10: hsl(211 100% 32%);
+	--blue-11: hsl(211 100% 36%);
+	--blue-12: hsl(211 100% 20%);
+	--brand-link: 211 100% 36%;
+	--brand-action: 211 100% 36%;
+	--brand-action-hover: 211 100% 32%;
+}
+
+.dark {
+	--gray-1: hsl(0 0% 7.8%);
+	--gray-2: hsl(0 0% 9.6%);
+	--gray-3: hsl(0 0% 12.5%);
+	--gray-4: hsl(0 0% 15%);
+	--gray-5: hsl(0 0% 17.5%);
+	--gray-6: hsl(0 0% 21%);
+	--gray-7: hsl(0 0% 26%);
+	--gray-8: hsl(0 0% 36%);
+	--gray-9: hsl(0 0% 54%);
+	--gray-10: hsl(0 0% 58%);
+	--gray-11: hsl(0 0% 66%);
+	--gray-12: hsl(0 0% 96%);
+	--blue-1: hsl(226 57% 9%);
+	--blue-2: hsl(226 57% 12%);
+	--blue-3: hsl(226.2 57% 17%);
+	--blue-4: hsl(226.2 57% 21%);
+	--blue-5: hsl(226 60% 28%);
+	--blue-6: hsl(225.9 70.7% 34%);
+	--blue-7: hsl(225.9 70.7% 40.2%);
+	--blue-8: hsl(216 70% 45%);
+	--blue-9: hsl(215 66% 49%);
+	--blue-10: hsl(215 66% 44%);
+	--blue-11: hsl(216 100% 65%);
+	--blue-12: hsl(211.7 96.4% 86%);
+	--brand-link: 216 100% 65%;
+	--brand-action: 215 66% 49%;
+	--brand-action-hover: 215 66% 44%;
+}
+
+body,
+html {
+	color: hsl(0 0% 15%);
+	background-color: hsl(0 0% 98%);
+}
+
+/* The highlight and the hairline of a filled button, the bevel of a bordered one (coss recipe). */
+.brand-fill {
+	box-shadow:
+		inset 0 1px rgb(255 255 255 / 0.16),
+		0 1px 2px 0 hsl(var(--brand-action) / 0.24);
+}
+.brand-outline {
+	box-shadow:
+		0 1px 2px 0 rgb(0 0 0 / 0.05),
+		inset 0 -1px rgb(0 0 0 / 0.04);
+}
+.dark .brand-outline {
+	box-shadow: inset 0 1px rgb(255 255 255 / 0.06);
+}
+.brand-fill:active,
+.brand-fill:disabled,
+.brand-outline:active,
+.brand-outline:disabled {
+	box-shadow: none;
+}
+
+/* The mark of the lockup: `mark.svg` on light, `mark-dark.svg` on dark. */
+.dark .brand-mark {
+	fill: #4d94ff;
+}

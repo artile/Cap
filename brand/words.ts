@@ -73,12 +73,16 @@ const LINKS: Record<string, string> = {
 	"mailto:hello@cap.so": `mailto:${brand.supportEmail}`,
 };
 
+const isModule = (node: ts.Node): boolean =>
+	ts.isImportDeclaration(node.parent) ||
+	ts.isExportDeclaration(node.parent) ||
+	ts.isExternalModuleReference(node.parent) ||
+	ts.isLiteralTypeNode(node.parent);
+
 /** Text that code reads, not people: names of modules, keys, classes, compared values. */
 const isCode = (node: ts.Node): boolean => {
 	const p = node.parent;
 	if (!p) return false;
-	if (ts.isImportDeclaration(p) || ts.isExportDeclaration(p)) return true;
-	if (ts.isExternalModuleReference(p) || ts.isLiteralTypeNode(p)) return true;
 	if (ts.isCaseClause(p) || ts.isElementAccessExpression(p)) return true;
 	if (ts.isPropertyAssignment(p) && p.name === node) return true;
 	if (
@@ -95,6 +99,25 @@ const isCode = (node: ts.Node): boolean => {
 		return true;
 	return false;
 };
+
+/** Class lists written by hand beside our Button: the same corners and the same fill. */
+export const restyle = (classes: string): string => {
+	if (
+		!/(^|\s)h-(7|8|9|10|11|\[3\dpx\])(\s|$)/.test(classes) ||
+		!/(^|\s)(px|pl)-/.test(classes)
+	)
+		return classes;
+	const next = classes.replace(/(^|\s)rounded-full(?=\s|$)/, "$1rounded-lg");
+	return /(^|\s)bg-gray-12(\s|$)/.test(next)
+		? next
+				.replace(/(^|\s)bg-gray-12(?=\s|$)/, "$1bg-blue-9")
+				.replace(/(^|\s)text-gray-1(?=\s|$)/, "$1text-white")
+				.replace(/(^|\s)hover:bg-gray-11(?=\s|$)/, "$1hover:bg-blue-10")
+		: next;
+};
+
+/** The blue of Cap, where it is written as a number. */
+const BLUE = /#(?:4785ff|3b82f6)\b/gi;
 
 export type Change = { line: number; from: string; to: string };
 
@@ -130,7 +153,7 @@ export const rebrandSource = (file: string, code: string) => {
 				node.kind === ts.SyntaxKind.TemplateHead ||
 				node.kind === ts.SyntaxKind.TemplateMiddle ||
 				node.kind === ts.SyntaxKind.TemplateTail) &&
-			!isCode(node)
+			!isModule(node)
 		) {
 			const start = ts.isJsxText(node) ? node.pos : node.getStart(source);
 			const from = code.slice(start, node.end);
@@ -143,13 +166,23 @@ export const rebrandSource = (file: string, code: string) => {
 				(ts.isJsxText(node) && node.pos > 0 && code[node.pos - 1] === "}");
 			const body = from.slice(lead.length);
 			// `${n} Cap${n === 1 ? "" : "s"}` and `${n} Caps moved`: a count of videos in the middle of a sentence.
+			const words = isCode(node)
+				? body
+				: rebrand(
+						inside
+							? body
+									.replace(/^Cap(?=\$\{)/, "video")
+									.replace(/^Caps\b/, "videos")
+							: body,
+					);
+			const end = words.match(/(["'`]|\$\{)?$/)?.[0] ?? "";
 			const to =
 				lead +
-				rebrand(
-					inside
-						? body.replace(/^Cap(?=\$\{)/, "video").replace(/^Caps\b/, "videos")
-						: body,
-				);
+				restyle(words.slice(0, words.length - end.length)).replace(
+					BLUE,
+					"#0059b8",
+				) +
+				end;
 			if (to !== from) {
 				edits.push({ start, end: node.end, to });
 				changes.push({
