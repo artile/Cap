@@ -1,0 +1,93 @@
+name: CI win probe (release build)
+on:
+  push:
+    branches: [ci/win-probe-release]
+permissions:
+  contents: read
+jobs:
+  build:
+    name: ${{ matrix.os }} ${{ matrix.arm }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows, linux, macos]
+        arm: [sequential, together, together-units16]
+        include:
+          - { os: windows, runner: windows-2022, target: x86_64-pc-windows-msvc }
+          - { os: linux, runner: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+          - { os: macos, runner: blacksmith-6vcpu-macos-15, target: aarch64-apple-darwin }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    env:
+      TARGET: ${{ matrix.target }}
+      RUST_TARGET_TRIPLE: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - if: runner.os == 'Linux'
+        uses: ./.github/actions/install-desktop-deps
+      - uses: dtolnay/rust-toolchain@1.88.0
+        with:
+          targets: ${{ matrix.target }}
+      - uses: ./.github/actions/setup-rust-cache
+        with:
+          target: ${{ matrix.target }}
+          prefix-key: ${{ runner.os == 'Linux' && format('v1-rust-release-{0}', matrix.runner) || 'v1-rust-release' }}
+          save-cache: false
+          workspaces: |
+            . -> target
+            apps/desktop-gpui -> target
+      - run: node scripts/setup.js
+      - name: PipeWire headers
+        if: runner.os == 'Linux'
+        run: |
+          dir="$(bash scripts/stage-pipewire-headers.sh "$RUNNER_TEMP/pipewire-headers")"
+          echo "PKG_CONFIG_PATH=$dir${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" >> "$GITHUB_ENV"
+      - name: Swap
+        if: runner.os == 'Linux'
+        run: |
+          sudo swapoff /mnt/swapfile 2>/dev/null || true
+          sudo rm -f /mnt/swapfile
+          sudo fallocate -l 16G /mnt/swapfile && sudo chmod 600 /mnt/swapfile && sudo mkswap /mnt/swapfile && sudo swapon /mnt/swapfile
+      - name: Pagefile
+        if: runner.os == 'Windows'
+        uses: al-cheb/configure-pagefile-action@a3b6ebd6b634da88790d9c58d4b37a7f4a7b8708 # v1.4
+        with:
+          minimum-size: 16GB
+          maximum-size: 24GB
+          disk-root: "D:"
+      - name: App crate in 16 units
+        if: matrix.arm == 'together-units16'
+        shell: bash
+        run: printf '\n[profile.release.package.cap-desktop-gpui]\ncodegen-units = 16\n' >> apps/desktop-gpui/Cargo.toml
+      - name: Build
+        shell: bash
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          sidecars() { CARGO_PROFILE_RELEASE_DEBUG=0 CARGO_PROFILE_RELEASE_STRIP=symbols ./scripts/build-desktop-binaries.sh "$TARGET"; }
+          app() { ./scripts/build-gpui-binary.sh release "$TARGET"; }
+          all=$(date +%s)
+          if [[ "$ARM" == sequential ]]; then
+            s=$(date +%s); sidecars; side=$(( $(date +%s) - s ))
+            s=$(date +%s); app; gpui=$(( $(date +%s) - s ))
+          else
+            s=$(date +%s)
+            { sidecars > "$RUNNER_TEMP/sidecars.log" 2>&1; echo $(( $(date +%s) - s )) > "$RUNNER_TEMP/sidecars.seconds"; } & pid=$!
+            app; gpui=$(( $(date +%s) - s ))
+            wait "$pid" || { cat "$RUNNER_TEMP/sidecars.log"; exit 1; }
+            side=$(cat "$RUNNER_TEMP/sidecars.seconds")
+          fi
+          echo "RESULT ${{ matrix.os }} $ARM sidecars=$side app=$gpui total=$(( $(date +%s) - all ))" | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p "$RUNNER_TEMP/bin"
+          cp apps/desktop-gpui/target/"$TARGET"/release/cap-gpui* "$RUNNER_TEMP/bin/" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP"/bin/*.d "$RUNNER_TEMP"/bin/*.pdb
+          cp apps/desktop-gpui/binaries/cap-* "$RUNNER_TEMP/bin/"
+          for f in "$RUNNER_TEMP"/bin/*; do echo "SIZE $(basename "$f") $(wc -c < "$f") $( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | cut -c1-16)"; done | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-${{ matrix.os }}-${{ matrix.arm }}
+          path: ${{ runner.temp }}/bin
+          retention-days: 3
