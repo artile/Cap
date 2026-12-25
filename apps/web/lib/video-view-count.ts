@@ -10,6 +10,7 @@ const DAY_IN_MS = 24 * 60 * 60 * 1000;
 const MIN_RANGE_DAYS = 1;
 const MAX_RANGE_DAYS = 90;
 const DEFAULT_RANGE_DAYS = MAX_RANGE_DAYS;
+const ALL_TIME_DAYS = 3650;
 
 // Escape backslashes BEFORE quotes: ClickHouse honors C-style `\'` inside
 // single-quoted literals, so doubling quotes alone lets a trailing backslash
@@ -49,7 +50,11 @@ export async function getVideoViewCount(
 		Effect.gen(function* () {
 			const tinybird = yield* Tinybird;
 
-			const rangeDays = normalizeRangeDays(options?.rangeDays);
+			// Our own table keeps every event, so without a range the count is of all time.
+			const rangeDays =
+				!tinybird.enabled && options?.rangeDays === undefined
+					? ALL_TIME_DAYS
+					: normalizeRangeDays(options?.rangeDays);
 			const now = new Date();
 			const from = new Date(now.getTime() - rangeDays * DAY_IN_MS);
 			const pathname = `/s/${videoId}`;

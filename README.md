@@ -181,6 +181,8 @@ The web API uses Effect and `@effect/platform` HTTP APIs. Desktop capture and ex
 
 Cap uses [Tinybird](https://www.tinybird.co) for viewer telemetry dashboards. Set `TINYBIRD_ADMIN_TOKEN` or `TINYBIRD_TOKEN` before running analytics commands.
 
+Without Tinybird, Cap counts views in its own MySQL (table `local_analytics_events`, made on first use). The share page, the cards and the Analytics page read from it.
+
 | Command | Purpose |
 | --- | --- |
 | `bun run analytics:setup` | Deploy Tinybird datasources and pipes from `scripts/analytics/tinybird` |

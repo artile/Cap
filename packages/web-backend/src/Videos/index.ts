@@ -31,6 +31,8 @@ import type { CreateVideoInput as RepoCreateVideoInput } from "./VideosRepo.ts";
 import { VideosRepo } from "./VideosRepo.ts";
 
 const DEFAULT_ANALYTICS_RANGE_DAYS = 90;
+// Without Tinybird our own table keeps every event: the count is of all time.
+const ALL_TIME_DAYS = 3650;
 const escapeSqlLiteral = (value: string) =>
 	value.replace(/\\/g, "\\\\").replace(/'/g, "''");
 const formatDate = (date: Date) => date.toISOString().slice(0, 10);
@@ -189,7 +191,12 @@ export class Videos extends Effect.Service<Videos>()("Videos", {
 			) {
 				const now = new Date();
 				const from = new Date(
-					now.getTime() - DEFAULT_ANALYTICS_RANGE_DAYS * 24 * 60 * 60 * 1000,
+					now.getTime() -
+						(tinybird.enabled ? DEFAULT_ANALYTICS_RANGE_DAYS : ALL_TIME_DAYS) *
+							24 *
+							60 *
+							60 *
+							1000,
 				);
 				const countsByPathname = new Map<string, number>();
 

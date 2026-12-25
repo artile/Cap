@@ -1,5 +1,10 @@
 import { serverEnv } from "@cap/env";
 import { Effect } from "effect";
+import {
+	appendLocalEvents,
+	deleteLocalEvents,
+	queryLocalEvents,
+} from "./local.ts";
 
 const DEFAULT_DATASOURCE = "analytics_events";
 
@@ -40,10 +45,13 @@ export class Tinybird extends Effect.Service<Tinybird>()("Tinybird", {
 		});
 
 		if (!enabled) {
-			yield* Effect.logWarning(
-				"Tinybird is disabled: TINYBIRD_TOKEN and/or TINYBIRD_HOST not set",
+			yield* Effect.logInfo(
+				"Tinybird is not configured: views are counted in MySQL",
 			);
 		}
+
+		const local = <T>(run: () => Promise<T>) =>
+			Effect.tryPromise({ try: run, catch: (cause) => cause as Error });
 
 		const request = <T>(path: string, init?: RequestInit) => {
 			if (!enabled) return Effect.succeed<TinybirdResponse<T>>({ data: [] });
@@ -169,7 +177,8 @@ export class Tinybird extends Effect.Service<Tinybird>()("Tinybird", {
 		};
 
 		const appendEvents = (rows: TinybirdEventRow[]) => {
-			if (!enabled || rows.length === 0) return Effect.void;
+			if (rows.length === 0) return Effect.void;
+			if (!enabled) return local(() => appendLocalEvents(rows));
 			const body = rows
 				.map((row) =>
 					JSON.stringify({
@@ -216,7 +225,10 @@ export class Tinybird extends Effect.Service<Tinybird>()("Tinybird", {
 		};
 
 		const querySql = <T>(sql: string) => {
-			if (!enabled) return Effect.succeed<TinybirdResponse<T>>({ data: [] });
+			if (!enabled)
+				return local(() => queryLocalEvents<T>(sql)).pipe(
+					Effect.map((data): TinybirdResponse<T> => ({ data })),
+				);
 			const normalized = sql.replace(/\s+/g, " ").trim();
 			const encoded = encodeURIComponent(normalized);
 			const path = `/sql?q=${encoded}&format=JSON`;
@@ -269,7 +281,9 @@ export class Tinybird extends Effect.Service<Tinybird>()("Tinybird", {
 		};
 
 		const deleteData = (name: string, deleteCondition: string) => {
-			if (!enabled || !deleteCondition.trim()) return Effect.void;
+			if (!deleteCondition.trim()) return Effect.void;
+			if (!enabled)
+				return local(() => deleteLocalEvents(name, deleteCondition));
 			const body = new URLSearchParams({
 				delete_condition: deleteCondition,
 			});
