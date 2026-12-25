@@ -105,3 +105,117 @@ html {
 	font-weight: 100 900;
 	unicode-range: U+0400-045F, U+0490-0491, U+2116;
 }
+
+/* --- Icons ---
+   One line weight, 1.33px, as a 16px lucide icon in the web app. */
+.lucide[stroke-width="2"]:is(.size-3, .w-3):not([class*=":size-"], .svg-inline--fa) {
+	stroke-width: 2.67;
+}
+.lucide[stroke-width="2"]:is(.size-3\.5, .w-3\.5, [width="14"]) {
+	stroke-width: 2.29;
+}
+.lucide[stroke-width="2"].size-\[18px\] {
+	stroke-width: 1.78;
+}
+.lucide[stroke-width="2"]:is(.size-5, [width="20"]) {
+	stroke-width: 1.6;
+}
+@media (max-width: 639px) {
+	.lucide[stroke-width="2"].size-3:not(.svg-inline--fa) {
+		stroke-width: 2.67;
+	}
+}
+.lucide[stroke-width="2"]:is(.size-6, .size-8, .size-10) {
+	stroke-width: 1.5;
+}
+
+/* A narrow button must not squeeze its icon. */
+:is(button, a) > .lucide {
+	flex-shrink: 0;
+}
+
+/* An outline icon in place of a solid one (components/line-icons.ts). The solid shape filled its
+   box, the outline has a margin: a small one grows, the layout does not. */
+.svg-inline--fa.lucide:not([class*="size-"]) {
+	stroke-width: 2.29;
+}
+.svg-inline--fa.lucide.size-3 {
+	scale: 1.1667;
+	stroke-width: 2.29;
+}
+.svg-inline--fa.lucide.size-2\.5 {
+	scale: 1.2;
+	stroke-width: 2.67;
+}
+.svg-inline--fa.fa-chevron-down.size-2\.5 {
+	scale: 1.4;
+	stroke-width: 2.29;
+}
+.svg-inline--fa.fa-chevron-down.size-2 {
+	scale: 1.5;
+	stroke-width: 2.67;
+}
+.svg-inline--fa.lucide.text-\[8px\] {
+	scale: 1.25;
+	stroke-width: 3.2;
+}
+.svg-inline--fa.lucide:is(.size-\[10px\], .w-2) {
+	width: 14px;
+	height: 14px;
+	stroke-width: 2.29;
+}
+
+/* A menu has one column of 16px icons, so its labels start on one line. The doubled attribute
+   makes the rule win over the sizes above. */
+[role="menuitem"][role] > svg[class]:first-child {
+	width: 16px;
+	height: 16px;
+	flex: none;
+	scale: 1;
+	stroke-width: 2;
+}
+
+/* Triangles: the centre of mass, not the middle of the box. A double arrow takes half of the
+   shift, or the gaps of the row become uneven. */
+.lucide-play {
+	transform: none; /* the editor has its own shift, 2px */
+	translate: 5.7% 0;
+}
+.lucide-rewind {
+	translate: -3.5% 0;
+}
+.lucide-fast-forward {
+	translate: 3.5% 0;
+}
+
+/* Shapes that do not fill their box evenly. */
+.lucide-forward,
+.lucide-reply {
+	translate: 0 -2.5%;
+}
+.lucide-folder-input,
+.lucide-folder-plus,
+.lucide-gauge {
+	translate: 0 2%;
+}
+/* An emoji hangs lower than a capital letter. */
+.font-emoji {
+	padding-bottom: 1.5px;
+}
+
+/* The recorder dialog had dark text and a dark help icon on a dark card. */
+.dark {
+	--text-primary: var(--gray-12);
+}
+
+/* The key hint in a filled button. */
+.brand-fill > kbd {
+	margin-right: -4px;
+	border-color: rgb(255 255 255 / 0.28);
+	background: rgb(255 255 255 / 0.16);
+	color: #fff;
+	font-family: inherit;
+	font-size: 11px;
+	line-height: 16px;
+	text-transform: uppercase;
+}
