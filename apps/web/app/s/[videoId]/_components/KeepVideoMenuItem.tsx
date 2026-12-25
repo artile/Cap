@@ -35,8 +35,6 @@ export default function KeepVideoMenuItem({
 
 	return (
 		<DropdownMenuItem
-			role="menuitemcheckbox"
-			aria-checked={retention.keep}
 			onClick={() => change.mutate()}
 			disabled={change.isPending}
 			className="flex items-center gap-2 rounded-lg"
