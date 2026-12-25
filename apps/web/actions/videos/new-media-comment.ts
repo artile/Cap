@@ -94,8 +94,8 @@ export async function newMediaComment(data: {
 		// The upload address already binds the size on S3. Other providers do
 		// not, so a viewer's object is measured once more before it is shown.
 		if (
-			!isCreatorEmail(user.email) &&
-			(head.ContentLength ?? 0) > MAX_VIEWER_MEDIA_COMMENT_BYTES
+			(head.ContentLength ?? 0) > MAX_VIEWER_MEDIA_COMMENT_BYTES &&
+			!isCreatorEmail(user.email)
 		) {
 			yield* bucket
 				.deleteObject(claims.key)
