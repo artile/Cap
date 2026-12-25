@@ -15,6 +15,9 @@ ARG NEXT_PUBLIC_DOCKER_BUILD=true
 ARG NEXT_PUBLIC_SOURCE_REVISION
 ENV NEXT_PUBLIC_WEB_URL=http://localhost:3000
 
+# Our name and marks (brand/README.md)
+RUN bun brand/apply.ts
+
 RUN bun run build:web
 
 

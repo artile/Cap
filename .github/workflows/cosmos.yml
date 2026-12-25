@@ -28,6 +28,9 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
 
+      - name: Test the brand rules
+        run: bun test ./brand/words.test.ts && bun brand/apply.ts --check
+
       - name: Test the web app
         working-directory: apps/web
         run: bunx vitest run __tests__/unit
