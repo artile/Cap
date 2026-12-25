@@ -36,7 +36,7 @@ export async function newMediaComment(data: {
 	hasThumbnail?: boolean;
 	authorImage: ImageUpload.ImageUrl | null;
 }) {
-	const user = await getCurrentUser();
+	const user = await getCurrentUser("viewer");
 	if (!user) throw new Error("User not authenticated");
 
 	// The token minted by /api/upload/comment-media/initiate is the capability
