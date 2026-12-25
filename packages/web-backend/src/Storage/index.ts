@@ -55,6 +55,8 @@ type UploadTargetInput = {
 	contentLength?: number;
 	fields?: Record<string, string>;
 	method?: "post" | "put";
+	// PUT only: the storage takes one file of exactly this many bytes, once, for ten minutes.
+	singleUseBytes?: number;
 	unsignedContentType?: boolean;
 	videoTitle?: string;
 };
@@ -137,6 +139,8 @@ const toS3UploadTarget = (data: {
 	url: data.url,
 	fields: data.fields,
 });
+
+const SINGLE_USE_UPLOAD_EXPIRES_SECONDS = 600;
 
 const toPutUploadTarget = (
 	url: string,
@@ -472,7 +476,7 @@ const copyS3ObjectForRecording = (
 		}
 	}).pipe(mapStorageError);
 
-const makeS3Access = (s3: S3BucketAccess) => ({
+export const makeS3Access = (s3: S3BucketAccess) => ({
 	provider: "s3" as const,
 	bucketName: s3.bucketName,
 	isPathStyle: s3.isPathStyle,
@@ -570,6 +574,32 @@ const makeS3Access = (s3: S3BucketAccess) => ({
 	multipart: makeS3MultipartAccess(s3),
 	createUploadTarget: (key: string, input: UploadTargetInput) =>
 		Effect.gen(function* () {
+			if (input.method === "put" && input.singleUseBytes !== undefined) {
+				const url = yield* s3
+					.getPresignedPutUrl(
+						key,
+						{
+							ContentType: input.contentType,
+							ContentLength: input.singleUseBytes,
+							IfNoneMatch: "*",
+						},
+						{
+							expiresIn: SINGLE_USE_UPLOAD_EXPIRES_SECONDS,
+							signableHeaders: new Set([
+								"host",
+								"content-length",
+								"if-none-match",
+							]),
+						},
+					)
+					.pipe(mapStorageError);
+				return {
+					type: "put" as const,
+					url,
+					headers: { "Content-Type": input.contentType, "If-None-Match": "*" },
+				};
+			}
+
 			if (input.method === "put") {
 				const url = yield* s3
 					.getPresignedPutUrl(
