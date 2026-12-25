@@ -152,9 +152,40 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  cli-tests:
+    name: CLI tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      RUST_TARGET_TRIPLE: x86_64-unknown-linux-gnu
+      LD_LIBRARY_PATH: ${{ github.workspace }}/target/native-deps/lib:${{ github.workspace }}/target/debug
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/install-desktop-deps
+
+      - uses: dtolnay/rust-toolchain@1.88.0
+        with:
+          components: rustfmt
+
+      - uses: ./.github/actions/setup-rust-cache
+        with:
+          target: x86_64-unknown-linux-gnu
+          prefix-key: v1-cosmos-cli-tests
+          save-cache: "true"
+          cache-on-failure: "true"
+
+      - name: Set up native dependencies
+        run: node scripts/setup.js
+
+      - name: Test
+        run: |
+          cargo fmt --check -p cap
+          xvfb-run -a -s "-screen 0 1280x1024x24 -noreset" cargo test --locked -p cap
+
   release:
     name: CLI release
-    needs: [check, cli]
+    needs: [check, cli, cli-tests]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
