@@ -197,7 +197,7 @@ export const patches: Patch[] = [
 		why: "The font of the web app (SIL OFL). It has no Cyrillic, so Ukrainian takes the system font, as there.",
 		file: "apps/web/app/layout.tsx",
 		find: '\tsrc: [\n\t\t{\n\t\t\tpath: "../public/fonts/NeueMontreal-Bold.woff2",\n\t\t\tweight: "700",\n\t\t\tstyle: "normal",\n\t\t},\n\t\t{\n\t\t\tpath: "../public/fonts/NeueMontreal-Regular.woff2",\n\t\t\tweight: "400",\n\t\t\tstyle: "normal",\n\t\t},\n\t\t{\n\t\t\tpath: "../public/fonts/NeueMontreal-Medium.woff2",\n\t\t\tweight: "500",\n\t\t\tstyle: "normal",\n\t\t},\n\t\t{\n\t\t\tpath: "../public/fonts/NeueMontreal-MediumItalic.woff2",\n\t\t\tweight: "500",\n\t\t\tstyle: "italic",\n\t\t},\n\t\t{\n\t\t\tpath: "../public/fonts/NeueMontreal-Italic.woff2",\n\t\t\tweight: "400",\n\t\t\tstyle: "italic",\n\t\t},\n\t\t{\n\t\t\tpath: "../public/fonts/NeueMontreal-BoldItalic.woff2",\n\t\t\tweight: "700",\n\t\t\tstyle: "italic",\n\t\t},\n\t],\n',
-		put: '\tsrc: [\n\t\t{\n\t\t\tpath: "../public/fonts/CalSansVF.woff2",\n\t\t\tweight: "400 700",\n\t\t\tstyle: "normal",\n\t\t},\n\t],\n\tfallback: ["ui-sans-serif", "system-ui", "sans-serif"],\n',
+		put: '\tsrc: [\n\t\t{\n\t\t\tpath: "../public/fonts/CalSansVF.woff2",\n\t\t\tweight: "400 700",\n\t\t\tstyle: "normal",\n\t\t},\n\t],\n\tfallback: ["Onest", "ui-sans-serif", "system-ui", "sans-serif"],\n\tadjustFontFallback: false,\n',
 	},
 	{
 		file: "apps/web/components/paper-state/paper-state.module.css",
@@ -235,5 +235,91 @@ export const patches: Patch[] = [
 		file: "apps/web/components/paper-state/paper-state.module.css",
 		find: "\tbackground: #353a45;\n\tborder-color: #353a45;",
 		put: "\tbackground: #004fa3;\n\tborder-color: #004fa3;",
+	},
+	{
+		why: "The title has its own row, whole; the logo and the link share the first one (Tao, 2026-12-25).",
+		file: "apps/web/app/s/[videoId]/_components/ShareHeader.tsx",
+		find: '<div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">',
+		put: '<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">',
+	},
+	{
+		file: "apps/web/app/s/[videoId]/_components/ShareHeader.tsx",
+		find: '<div className="flex min-w-0 items-center gap-3 lg:min-w-[400px] lg:flex-1">',
+		put: '<div className="contents">',
+	},
+	{
+		file: "apps/web/app/s/[videoId]/_components/ShareHeader.tsx",
+		find: '\t\t\t\t\t\t\t{branding && <div className="h-7 w-px shrink-0 bg-gray-6" />}\n\t\t\t\t\t\t\t<div className="min-w-0 flex-1">',
+		put: '\t\t\t\t\t\t\t<div className="order-last min-w-0 basis-full">',
+	},
+	{
+		file: "apps/web/app/s/[videoId]/_components/ShareHeader.tsx",
+		find: '"col-start-1 row-start-1 min-w-0 truncate",',
+		put: '"col-start-1 row-start-1 min-w-0 break-words",',
+	},
+	{
+		file: "apps/web/app/s/[videoId]/_components/ShareHeader.tsx",
+		find: 'className="block w-full cursor-text truncate text-left leading-[inherit] outline-none"',
+		put: 'className="block w-full cursor-text break-words text-left leading-[inherit] outline-none"',
+	},
+	{
+		file: "apps/web/app/s/[videoId]/_components/ShareHeader.tsx",
+		find: '"text-xl leading-7 font-normal sm:text-2xl sm:leading-8"',
+		put: '"text-xl leading-7 font-medium sm:text-2xl sm:leading-8"',
+	},
+	{
+		file: "apps/web/app/s/[videoId]/_components/ShareHeader.tsx",
+		find: '<Logo className="h-7 w-auto" />',
+		put: '<Logo className="h-9 w-auto" />',
+	},
+	{
+		file: "apps/web/app/embed/[videoId]/_components/EmbedVideo.tsx",
+		find: '<Logo className="w-auto h-4" white={true} />',
+		put: '<Logo className="w-auto h-5" white={true} />',
+	},
+	{
+		file: "apps/web/app/(org)/login/form.tsx",
+		find: 'import { Button, Input, LogoBadge } from "@cap/ui";',
+		put: 'import { Button, Input, Logo } from "@cap/ui";',
+	},
+	{
+		file: "apps/web/app/(org)/login/form.tsx",
+		find: "const MotionLogoBadge = motion(LogoBadge);\n",
+		put: "",
+	},
+	{
+		file: "apps/web/app/(org)/login/form.tsx",
+		find: '<MotionLogoBadge layout="position" className="size-12" />',
+		put: '<Logo className="h-11 w-auto" />',
+	},
+	{
+		file: "apps/web/app/(org)/signup/form.tsx",
+		find: 'import { Button, Input, LogoBadge } from "@cap/ui";',
+		put: 'import { Button, Input, Logo } from "@cap/ui";',
+	},
+	{
+		file: "apps/web/app/(org)/signup/form.tsx",
+		find: "const MotionLogoBadge = motion(LogoBadge);\n",
+		put: "",
+	},
+	{
+		file: "apps/web/app/(org)/signup/form.tsx",
+		find: '<MotionLogoBadge layout="position" className="w-[72px] h-[72px]" />',
+		put: '<Logo className="h-11 w-auto" />',
+	},
+	{
+		file: "apps/web/app/s/[videoId]/_components/AuthOverlay.tsx",
+		find: "Input, LogoBadge }",
+		put: "Input, Logo }",
+	},
+	{
+		file: "apps/web/app/s/[videoId]/_components/AuthOverlay.tsx",
+		find: '<LogoBadge className="mx-auto w-auto h-12" />',
+		put: '<Logo className="mx-auto h-11 w-auto" />',
+	},
+	{
+		file: "apps/web/app/(org)/dashboard/_components/Navbar/Desktop.tsx",
+		find: '"w-[96px] h-8",',
+		put: 'sidebarCollapsed ? "w-8 h-8" : "w-[127px] h-8",',
 	},
 ];
