@@ -15,7 +15,7 @@ import { and, eq, gt, inArray } from "drizzle-orm";
 import { Effect, Option, Schedule } from "effect";
 import { Hono } from "hono";
 import { z } from "zod";
-import { withAuth } from "@/app/api/utils";
+import { withViewerAuth } from "@/app/api/utils";
 import { commentMediaKeys } from "@/lib/comment-media";
 import {
 	MAX_MEDIA_OBJECTS_PER_VIDEO,
@@ -27,7 +27,7 @@ import { runPromise } from "@/lib/server";
 import { stringOrNumberOptional } from "@/utils/zod";
 import { zValidator } from "@/utils/zod-validator";
 
-export const app = new Hono().use(withAuth);
+export const app = new Hono().use(withViewerAuth);
 
 const runPromiseAnyEnv = runPromise as <A, E>(
 	effect: Effect.Effect<A, E, unknown>,
