@@ -108,7 +108,10 @@ html {
 
 /* --- Icons ---
    One line weight, 1.33px, as a 16px lucide icon in the web app. */
-.lucide[stroke-width="2"]:is(.size-3, .w-3):not([class*=":size-"], .svg-inline--fa) {
+.lucide[stroke-width="2"]:is(.size-3, .w-3):not(
+		[class*=":size-"],
+		.svg-inline--fa
+	) {
 	stroke-width: 2.67;
 }
 .lucide[stroke-width="2"]:is(.size-3\.5, .w-3\.5, [width="14"]) {
