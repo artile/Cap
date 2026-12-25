@@ -398,9 +398,7 @@ export async function CapsPageView({
 			pageSize={limit}
 			archivedCount={archivedCount}
 			view={view}
-			analyticsEnabled={Boolean(
-				serverEnv().TINYBIRD_TOKEN && serverEnv().TINYBIRD_HOST,
-			)}
+			analyticsEnabled
 			teamPath={
 				!isArchivedView &&
 				(serverEnv().CAP_TEAM_PATH_CARD ||
